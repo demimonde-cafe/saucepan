@@ -174,3 +174,31 @@ document.querySelectorAll('.vc').forEach(function(b){b.addEventListener('click',
   var q=new URLSearchParams(location.search).get('power'); if(q){sel.value=q}
   apply();
 })();
+/* vocabulary: search, filter and letter bar */
+(function(){
+  var list=document.getElementById('vlist'); if(!list) return;
+  var q=document.getElementById('vq'), chips=[].slice.call(document.querySelectorAll('.vchip')), g='all';
+  var entries=[].slice.call(list.querySelectorAll('.ve')), groups=[].slice.call(list.querySelectorAll('.vgroup'));
+  var none=list.querySelector('.vnone');
+  function shown(el){return el.offsetParent!==null}
+  function apply(){
+    var s=(q.value||'').trim().toLowerCase(), any=false;
+    entries.forEach(function(e){e.hidden=!((g==='all'||e.dataset.g===g)&&(!s||e.dataset.s.indexOf(s)>-1))});
+    groups.forEach(function(sec){
+      sec.hidden=false;
+      var vis=[].some.call(sec.querySelectorAll('.ve'),function(e){return !e.hidden&&shown(e)});
+      sec.hidden=!vis; if(vis) any=true;
+      var a=document.querySelector('.az a[href="#'+sec.id+'"]'); if(a) a.classList.toggle('dim',!vis);
+    });
+    none.hidden=any;
+  }
+  q.addEventListener('input',apply);
+  chips.forEach(function(c){c.addEventListener('click',function(){
+    g=c.dataset.g; chips.forEach(function(x){x.classList.toggle('on',x===c)}); apply();
+  })});
+  new MutationObserver(function(){
+    if(g==='night'&&document.documentElement.dataset.time!=='night'){g='all';chips.forEach(function(x){x.classList.toggle('on',x.dataset.g==='all')})}
+    apply();
+  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-time']});
+  apply();
+})();
